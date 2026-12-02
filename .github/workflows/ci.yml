@@ -1,0 +1,48 @@
+name: CI Quality Gates (SW707U)
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+    branches: ["main", "feat/**"]
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install CI & Quality Gate dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi uvicorn python-dotenv psycopg2-binary redis aio-pika httpx beautifulsoup4 numpy pillow
+          pip install pytest pytest-cov flake8 bandit
+
+      - name: "Quality Gate 1: Flake8 (Syntax & PEP8)"
+        run: |
+          python -m flake8 --count --select=E9,F63,F7,F82 src/ scripts/verify_quality_gate.py tests/
+          python -m flake8 --max-line-length=120 scripts/verify_quality_gate.py tests/test_semana14_quality_gate.py
+
+      - name: "Quality Gate 2: Bandit SAST (Medium/High Severity)"
+        run: |
+          python -m bandit -r src/ scripts/verify_quality_gate.py -ll
+
+      - name: "Quality Gate 3: Pytest + Coverage XML"
+        run: |
+          python -m pytest -q \
+            --cov=src/modules/queues/domain \
+            --cov=src/config \
+            --cov=scripts.verify_quality_gate \
+            --cov-report=xml \
+            --cov-report=term-missing
+
+      - name: "Quality Gate 4: Enforce Coverage Threshold (>= 85%)"
+        run: |
+          python scripts/verify_quality_gate.py --xml coverage.xml --min 85.0
