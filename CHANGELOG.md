@@ -3,6 +3,30 @@
 Todas las modificaciones notables de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y este proyecto se adhiere al cronograma de versiones del curso Construcción de Software II (SW707 - FIIS UNI).
 
+## [1.3.0] — 2026-12-10 (Cierre de Brechas S1–S14)
+
+### Añadido
+- **Tolerancia a Fallas (Semana 7):** `src/shared/resilience.py` con `CircuitBreaker` (`CLOSED`, `OPEN`, `HALF_OPEN`) y `retry_with_backoff` (retroceso exponencial + jitter) integrados en `src/shared/push.py`, cubiertos por `tests/test_semana7_resilience_cb.py`.
+- **Observabilidad RED, Tracing y Profiling (Semana 10):** `src/shared/observability.py` con `MetricsRegistry` (métricas RED + p95 en `GET /metrics`), trazas W3C `traceparent` / `X-Trace-ID` en `src/shared/http_errores.py` y `src/shared/logs.py`, más `scripts/profile_baseline.py` (`cProfile` / `perf_counter`).
+- **Internacionalización i18n (Semana 9):** `src/shared/i18n.py` (`es` / `en` vía cabecera `Accept-Language`) conectado a `src/shared/http_errores.py` y probado en `tests/test_semana9_10_i18n_observability.py`.
+- **Supply Chain y Complejidad (Semanas 1 y 12):** Auditoría de dependencias `pip-audit` integrada en `.github/workflows/ci.yml` y analizador AST de Complejidad Ciclomática McCabe en `scripts/medir_complejidad.py`.
+- **Documentación Técnica Final:** `docs/DocumentoTecnicoFinal.md` con las 13 secciones exigidas para la Etapa II del Proyecto Integrador.
+
+## [1.2.0] — 2026-12-03 (Semana 14: CI/CD y Quality Gates)
+
+### Añadido
+- Pipeline `.github/workflows/ci.yml` con 4 Quality Gates: `flake8`, `bandit -ll`, `pytest --cov` y `scripts/verify_quality_gate.py` (cobertura ≥ 85.0%).
+- Pruebas TDD del quality gate (`tests/test_semana14_quality_gate.py`) y characterization tests (`tests/test_caracterizacion_queues.py`).
+- Registro de evolución legada en `legacy/README.md` y documentación en `docs/semana-14-cicd-quality-gates.md`.
+
+## [1.1.0] — 2026-11-26 (Semanas 12–13 / PC3: Refactorización, FSM y Verificación)
+
+### Añadido
+- Máquina de Estados Finitos table-driven (`src/modules/queues/domain/fsm.py`), configuración externalizada (`src/config/settings.py`) y Feature Flags (`src/config/flags.py`).
+- Logs estructurados en JSON (`src/shared/logs.py`) y arquitectura hexagonal inicial (`src/modules/queues/domain/` e `infraestructura/`).
+- Context manager `use_conn` en `src/shared/db.py` y extracción del repositorio `src/modules/queues/turno_dia_repo.py`.
+- Pruebas de verificación en `tests/test_pc3_fsm_config_logs.py` y `tests/test_semana12_13_refactoring_verification.py`.
+
 ## [1.0.0] — 2026-10-23 (Línea Base del Examen Parcial)
 
 ### Añadido

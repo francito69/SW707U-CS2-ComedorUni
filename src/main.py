@@ -22,6 +22,7 @@ from .modules.queues.service import ensure_turno_dia_hoy
 from .modules.notifications.consumer import start as start_m4
 from .modules.tracking.consumer import start as start_m5
 from .shared.http_errores import registrar_manejo_de_errores
+from .shared.observability import metrics_registry
 from .shared.ws_bus import start_ws_bus_listener
 
 log = logging.getLogger(__name__)
@@ -92,6 +93,11 @@ app.add_middleware(
 @app.get("/ping")
 def ping():
     return {"status": "ok", "message": "Backend SW603 conectado correctamente"}
+
+
+@app.get("/metrics")
+def metrics():
+    return metrics_registry.snapshot()
 
 
 app.include_router(auth_router)

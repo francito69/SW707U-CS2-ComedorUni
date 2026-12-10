@@ -4,6 +4,8 @@ import os
 import sys
 from contextvars import ContextVar
 
+from .observability import span_id_var, trace_id_var
+
 # Id del request en curso; el middleware de main.py lo fija y cada línea de log
 # lo incluye, así se puede seguir un request de punta a punta en el log.
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
@@ -12,6 +14,8 @@ request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
 class _RequestIdFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         record.request_id = request_id_var.get()
+        record.trace_id = trace_id_var.get()
+        record.span_id = span_id_var.get()
         return True
 
 
@@ -24,6 +28,8 @@ class JsonFormatter(logging.Formatter):
             "level": record.levelname,
             "pid": record.process,
             "request_id": getattr(record, "request_id", "-"),
+            "trace_id": getattr(record, "trace_id", "-"),
+            "span_id": getattr(record, "span_id", "-"),
             "logger": record.name,
             "msg": record.getMessage(),
         }

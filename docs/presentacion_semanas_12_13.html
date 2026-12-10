@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SW707U — Weeks 12 &amp; 13 Presentation</title>
+  <style>
+    :root {
+      --bg: #101615;
+      --surface: #17201e;
+      --border: #263532;
+      --lime: #a3e635;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .deck-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 32px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      letter-spacing: .06em;
+    }
+    .wordmark { font-weight: 800; font-size: 16px; color: var(--text); }
+    .wordmark span { color: var(--lime); }
+    .deck-context { color: var(--muted); font-weight: 600; }
+    .deck-tools button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      margin-left: 8px;
+      font-size: 13px;
+    }
+    .deck-tools button:hover { border-color: var(--lime); color: var(--lime); }
+    .progress-track { height: 3px; background: var(--surface); width: 100%; }
+    .progress-fill { height: 100%; background: var(--lime); width: 20%; transition: width .25s ease; }
+    .stage { flex: 1; position: relative; padding: 36px 48px; }
+    .slide {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fade .2s ease;
+    }
+    .slide.active { display: flex; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      color: var(--lime);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 52px; line-height: 1.08; margin-bottom: 18px; }
+    h1 span, h2 span { color: var(--lime); }
+    h2 { font-size: 34px; line-height: 1.15; margin-bottom: 8px; }
+    .lede { font-size: 19px; color: var(--muted); max-width: 780px; line-height: 1.5; margin-bottom: 28px; }
+    .btn-lime {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--lime);
+      color: #0b100f;
+      border: none;
+      border-radius: 8px;
+      padding: 13px 24px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .cover-meta {
+      display: flex;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 28px;
+      flex: 1;
+      min-height: 0;
+      margin-top: 18px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .point { border-left: 3px solid var(--lime); padding-left: 14px; }
+    .point strong { display: block; font-size: 15px; margin-bottom: 4px; color: var(--text); }
+    .point p { font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .img-frame {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .img-frame img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; cursor: zoom-in; }
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.9);
+      z-index: 999; align-items: center; justify-content: center; cursor: zoom-out; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 94vh; border-radius: 8px; border: 1px solid var(--lime); }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 12px;
+    }
+    .slide-index strong { color: var(--lime); }
+    .speaker-script {
+      background: #0b1210;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--lime);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #d9f99d;
+      margin-top: 10px;
+    }
+    .speaker-script strong { color: var(--lime); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; }
+    @media print {
+      @page { size: landscape; margin: 0; }
+      body { height: auto; overflow: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .deck-bar, .progress-track, .btn-lime { display: none !important; }
+      .stage { padding: 28px 40px; }
+      .slide { display: flex !important; height: 100vh; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-bar">
+    <div class="wordmark"><span>.</span>SW707U</div>
+    <div class="deck-context">SPRINT PRESENTATION · WEEKS 12 &amp; 13 · PR #2</div>
+    <div class="deck-tools">
+      <button id="prev-btn" type="button">← Prev</button>
+      <button id="next-btn" type="button">Next →</button>
+      <button id="fs-btn" type="button">⛶ Fullscreen</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+  <main class="stage">
+    <!-- Slide 1 -->
+    <article class="slide active">
+      <div>
+        <p class="eyebrow">UNI FIIS · SOFTWARE CONSTRUCTION II · PR #2</p>
+        <h1>Advanced Refactoring,<br>Verification &amp; <span>Impact Analysis.</span></h1>
+        <p class="lede">Technical debt reduction, reusable database connection management, cohesive repository extraction, and automated Pytest AAA verification.</p>
+        <button class="btn-lime" id="start-btn" type="button">Start Presentation →</button>
+      </div>
+      <div class="speaker-script">Sprint progress for Week 12 and Week 13 in Pull Request #2, from branch feat/pc3-etapa2 to main.</div>
+      <div class="cover-meta">
+        <span><strong>Presenter:</strong> Franz Joe Inga Champi (20231302G)</span>
+        <span>•</span>
+        <span><strong>Branch:</strong> feat/pc3-etapa2 → main</span>
+        <span>•</span>
+        <span><strong>Controls:</strong> ← → Navigate · F Fullscreen</span>
+      </div>
+    </article>
+
+    <!-- Slide 2 -->
+    <article class="slide">
+      <div>
+        <p class="eyebrow">WEEK 12 · TECHNICAL DEBT REDUCTION</p>
+        <h2>Splitting <span>service.py</span> (+11 -123 lines)</h2>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="point"><strong>Code Smell: Monolithic Module</strong><p>queues/service.py exceeded 540 lines, mixing turno_dia queries with turno lifecycle logic.</p></div>
+          <div class="point"><strong>Refactoring Applied</strong><p>Removed 123 lines of turno_dia logic and extracted them cleanly.</p></div>
+          <div class="point"><strong>Zero Breaking Changes</strong><p>Lines 11–21 keep backward-compatible re-exports so 0 callers broke.</p></div>
+        </div>
+        <div class="img-frame"><img src="assets/service_py_diff.png" alt="service.py diff"></div>
+      </div>
+      <div class="speaker-script">queues/service.py was a monolithic module with over 540 lines, mixing turno_dia queries with turno logic. We removed 123 lines of turno_dia logic and kept backward-compatible re-exports in lines 11 to 21, so zero callers broke.</div>
+      <div class="slide-footer"><span>Franz Joe Inga Champi · 20231302G</span><span class="slide-index"><strong>02</strong> / 05</span></div>
+    </article>
+
+    <!-- Slide 3 -->
+    <article class="slide">
+      <div>
+        <p class="eyebrow">WEEK 12 · CLEAN CODE</p>
+        <h2>Centralized Connection Handling: <span>use_conn</span></h2>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="point"><strong>Code Smell: Duplicated Boilerplate</strong><p>Multiple functions repeated the if conn is None / try-finally close() pattern.</p></div>
+          <div class="point"><strong>Context Manager Solution</strong><p>Added use_conn(conn=None) in src/shared/db.py to reuse or open/close pooled connections.</p></div>
+          <div class="point"><strong>Preventive Maintenance</strong><p>Prevents database connection leaks across the application.</p></div>
+        </div>
+        <div class="img-frame"><img src="assets/db_py_diff.png" alt="db.py diff"></div>
+      </div>
+      <div class="speaker-script">Database connection handling was duplicated across many functions. We created a reusable context manager called use_conn in src/shared/db.py that reuses an existing connection or opens and closes a pooled one automatically, preventing connection leaks.</div>
+      <div class="slide-footer"><span>Franz Joe Inga Champi · 20231302G</span><span class="slide-index"><strong>03</strong> / 05</span></div>
+    </article>
+
+    <!-- Slide 4 -->
+    <article class="slide">
+      <div>
+        <p class="eyebrow">WEEK 12 · MODULARITY</p>
+        <h2>Cohesive Repository: <span>turno_dia_repo.py</span></h2>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="point"><strong>Separation of Concerns</strong><p>Extracted 8 cohesive turno_dia functions into src/modules/queues/turno_dia_repo.py.</p></div>
+          <div class="point"><strong>Clean DB Access</strong><p>Every query now uses the shared use_conn context manager.</p></div>
+          <div class="point"><strong>Perfective Maintenance</strong><p>Improves readability, modularity, and long-term maintainability.</p></div>
+        </div>
+        <div class="img-frame"><img src="assets/turno_dia_repo_diff.png" alt="turno_dia_repo.py diff"></div>
+      </div>
+      <div class="speaker-script">Extracted 8 cohesive turno_dia functions into a dedicated repository: src/modules/queues/turno_dia_repo.py. Every query now uses use_conn — perfective maintenance that improves modularity and readability.</div>
+      <div class="slide-footer"><span>Franz Joe Inga Champi · 20231302G</span><span class="slide-index"><strong>04</strong> / 05</span></div>
+    </article>
+
+    <!-- Slide 5 -->
+    <article class="slide">
+      <div>
+        <p class="eyebrow">WEEK 13 · VERIFICATION &amp; IMPACT ANALYSIS</p>
+        <h2>Pytest AAA Suite: <span>74 passed, 13 skipped</span></h2>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="point"><strong>Blast Radius Control</strong><p>Router, workers, and tests remained untouched thanks to service.py re-exports.</p></div>
+          <div class="point"><strong>AAA Pattern + Test Doubles</strong><p>Arrange-Act-Assert unit tests using MagicMock and patch without live DB dependencies.</p></div>
+          <div class="point"><strong>Live Demo Command</strong><p>python -m pytest -q → 74 passed, 13 integration tests skipped (0 regressions).</p></div>
+        </div>
+        <div class="img-frame"><img src="assets/tests_diff.png" alt="tests diff"></div>
+      </div>
+      <div class="speaker-script">Impact analysis and unit tests in test_semana12_13_refactoring_verification.py following the Arrange-Act-Assert pattern with MagicMock and patch. Running python -m pytest -q: 74 tests passed and 13 integration tests skipped, confirming zero regressions.</div>
+      <div class="slide-footer"><span>Franz Joe Inga Champi · 20231302G</span><span class="slide-index"><strong>05</strong> / 05</span></div>
+    </article>
+  </main>
+  <div class="lightbox" id="lightbox"><img id="lightbox-img" src="" alt="Zoom"></div>
+
+  <script>
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    document.querySelectorAll('.img-frame img').forEach(img => {
+      img.onclick = () => { lbImg.src = img.src; lb.classList.add('open'); };
+    });
+    lb.onclick = () => lb.classList.remove('open');
+    const slides = [...document.querySelectorAll('.slide')];
+    const progress = document.getElementById('progress');
+    let idx = 0;
+    function show(n) {
+      idx = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      progress.style.width = ((idx + 1) / slides.length * 100) + '%';
+    }
+    document.getElementById('prev-btn').onclick = () => show(idx - 1);
+    document.getElementById('next-btn').onclick = () => show(idx + 1);
+    document.getElementById('start-btn').onclick = () => show(1);
+    document.getElementById('fs-btn').onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    };
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') show(idx + 1);
+      if (e.key === 'ArrowLeft') show(idx - 1);
+      if (e.key === 'f' || e.key === 'F') document.getElementById('fs-btn').click();
+      if (e.key === 'Escape') lb.classList.remove('open');
+    });
+  </script>
+</body>
+</html>

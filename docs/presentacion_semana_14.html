@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComedorUni — Week 14 Sprint Review (CI/CD & Quality Gates)</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --green: #3fb950;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .deck { flex: 1; position: relative; }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 40px 60px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+    .slide.active { display: flex; }
+    .tag {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    h1 { font-size: 42px; line-height: 1.15; }
+    h2 { font-size: 30px; line-height: 1.2; }
+    p, li { font-size: 19px; line-height: 1.55; color: var(--muted); }
+    strong { color: var(--text); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+    .img-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      height: 100%;
+      max-height: 68vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(63, 185, 80, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(63, 185, 80, 0.4);
+    }
+    footer {
+      height: 48px;
+      padding: 0 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--muted);
+      background: var(--surface);
+    }
+    .controls button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+    .controls button:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <!-- Slide 1: Cover -->
+    <section class="slide active">
+      <span class="tag">SW707U — Sprint Review (Week 14)</span>
+      <h1>ComedorUni: CI/CD Pipeline, Quality Gates &amp; Containerization</h1>
+      <p><strong>Repository:</strong> github.com/francito69/SW707U-CS2-ComedorUni</p>
+      <div><span class="pill">PR #3 Merged into main</span></div>
+      <div class="card" style="max-width: 820px; margin-top: 12px;">
+        <ul>
+          <li><strong>CI/CD Automation:</strong> GitHub Actions workflow with 4 sequential Quality Gates.</li>
+          <li><strong>TDD &amp; Boundary Testing:</strong> <code>scripts/verify_quality_gate.py</code> built test-first.</li>
+          <li><strong>Legacy &amp; Characterization Tests:</strong> Locking down queue assignment behavior.</li>
+          <li><strong>Docker:</strong> FastAPI/Uvicorn backend + PostgreSQL, Redis, and RabbitMQ.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Slide 2: Actions List -->
+    <section class="slide">
+      <span class="tag">1. Automated CI Pipeline</span>
+      <h2>GitHub Actions — Every Push &amp; Pull Request</h2>
+      <div class="grid">
+        <div class="img-box"><img src="assets/semana14_actions_list.png" alt="GitHub Actions List" /></div>
+        <div class="card">
+          <ul>
+            <li>Every <code>push</code> or <code>pull_request</code> to <code>main</code> or <code>feat/**</code> triggers <strong>CI Quality Gates (SW707U)</strong>.</li>
+            <li>All recent workflow runs are green.</li>
+            <li>Guarantees automated verification on every commit before merging.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: ci.yml -->
+    <section class="slide">
+      <span class="tag">2. Pipeline Definition</span>
+      <h2>Workflow Configuration (<code>.github/workflows/ci.yml</code>)</h2>
+      <div class="grid">
+        <div class="img-box"><img src="assets/semana14_code_ci_yml.png" alt="ci.yml" /></div>
+        <div class="card">
+          <ul>
+            <li>Runs on <code>ubuntu-latest</code> with <strong>Python 3.12</strong>.</li>
+            <li>Installs runtime and Quality Gate dependencies (<code>flake8</code>, <code>bandit</code>, <code>pytest</code>, <code>pytest-cov</code>).</li>
+            <li>Executes all 4 Quality Gates in sequence.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: 4 Quality Gates -->
+    <section class="slide">
+      <span class="tag">3. Quality Assurance</span>
+      <h2>Inside the 4 Quality Gates</h2>
+      <div class="grid">
+        <div class="img-box"><img src="assets/semana14_quality_gates.png" alt="4 Quality Gates" /></div>
+        <div class="card">
+          <ul>
+            <li><strong>Gate 1 — Flake8:</strong> 0 critical syntax errors &amp; strict PEP8.</li>
+            <li><strong>Gate 2 — Bandit SAST:</strong> 0 Medium/High security findings.</li>
+            <li><strong>Gate 3 — Pytest + Coverage:</strong> 78 passed, 15 skipped + <code>coverage.xml</code>.</li>
+            <li><strong>Gate 4 — Coverage Threshold:</strong> Enforces <code>&gt;= 85.0%</code> coverage.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: verify_quality_gate.py -->
+    <section class="slide">
+      <span class="tag">4. Coverage Gate Script</span>
+      <h2><code>scripts/verify_quality_gate.py</code></h2>
+      <div class="grid">
+        <div class="img-box"><img src="assets/semana14_code_verify_gate.png" alt="verify_quality_gate.py" /></div>
+        <div class="card">
+          <ul>
+            <li>Parses <code>coverage.xml</code> and reads <code>line-rate</code>.</li>
+            <li>Converts it to percentage and compares against <code>--min 85.0</code>.</li>
+            <li>Exits with code <code>1</code> if below threshold, blocking the merge.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: TDD Tests -->
+    <section class="slide">
+      <span class="tag">5. Test-Driven Development</span>
+      <h2>TDD &amp; AAA Pattern (<code>tests/test_semana14_quality_gate.py</code>)</h2>
+      <div class="grid">
+        <div class="img-box"><img src="assets/semana14_code_tdd_tests.png" alt="TDD Tests" /></div>
+        <div class="card">
+          <ul>
+            <li>Built following <strong>Red -&gt; Green -&gt; Refactor</strong>.</li>
+            <li>Uses <strong>Arrange - Act - Assert</strong> with <code>tmp_path</code>.</li>
+            <li>Includes exact boundary test at <code>85.0%</code> (kills <code>&lt;</code> vs <code>&lt;=</code> mutants).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: PR #3 Merged & Closing -->
+    <section class="slide">
+      <span class="tag">6. Delivery &amp; Containerization</span>
+      <h2>Pull Request #3 Merged into <code>main</code></h2>
+      <div class="grid">
+        <div class="img-box"><img src="assets/semana14_pr3_merged.png" alt="PR #3 Merged" /></div>
+        <div class="card">
+          <ul>
+            <li><strong>PR #3</strong> merged cleanly after passing all CI checks.</li>
+            <li><strong>Legacy &amp; Characterization:</strong> Documented in <code>legacy/README.md</code> and tested in <code>tests/test_caracterizacion_queues.py</code>.</li>
+            <li><strong>Docker:</strong> <code>Dockerfile</code> (<code>python:3.12-slim</code>) + <code>docker-compose.yml</code> (Postgres 15, Redis 7, RabbitMQ 3).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span id="counter">Slide 1 / 7</span>
+    <div class="controls">
+      <span>Use Arrow Keys or Buttons</span>
+      <button onclick="prev()">Prev</button>
+      <button onclick="next()">Next</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll(".slide");
+    const counter = document.getElementById("counter");
+    let idx = 0;
+
+    function show(i) {
+      idx = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => s.classList.toggle("active", n === idx));
+      counter.textContent = `Slide ${idx + 1} / ${slides.length}`;
+    }
+    function next() { show(idx + 1); }
+    function prev() { show(idx - 1); }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") next();
+      if (e.key === "ArrowLeft") prev();
+    });
+  </script>
+</body>
+</html>
