@@ -55,7 +55,7 @@ Desde la línea base `v1.0.0` (Examen Parcial), el sistema evolucionó de un mon
 ## 10. Reingeniería y estrategia de modernización
 - **Characterization Tests:** `tests/test_caracterizacion_queues.py` fija el comportamiento matemático de `calcular_turno_asignado` previo a migraciones.
 - **Migración incremental:** Desacoplamiento hacia arquitectura hexagonal (`domain/puertos.py` + `infraestructura/`) permitiendo pruebas en memoria (`RepositorioTurnosMemoria`) sin depender de PostgreSQL.
-- *(Nota: Se completará con el componente de Reingeniería asistida por IA / MLOps en Semana 15).*
+- **Arqueología AST y MLOps (Semana 15):** `scripts/arqueologia_ast.py` (`AgenteArqueologiaAST`) para recuperación estructural desde AST y `src/shared/mlops_monitor.py` (`MonitorDriftMLOps`) para detección de **Data Drift** y **Concept Drift** sobre el modelo biométrico **Facenet**, expuesto en `GET /mlops/drift`.
 
 ## 11. Pruebas y regresión
 - Suite automatizada en `tests/` cubriendo contratos DbC, programación defensiva, excepciones, concurrencia, resiliencia (`CircuitBreaker` + backoff), FSM, i18n, observabilidad, characterization tests y quality gates TDD.

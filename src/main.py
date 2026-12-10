@@ -4,8 +4,10 @@ load_dotenv()
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from dataclasses import asdict
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from .shared.logs import configurar_logging
@@ -21,7 +23,11 @@ from .modules.queues.manager import active_service_manager, manager as queue_man
 from .modules.queues.service import ensure_turno_dia_hoy
 from .modules.notifications.consumer import start as start_m4
 from .modules.tracking.consumer import start as start_m5
+from dataclasses import asdict
+
+from .shared.arqueologia import AgenteArqueologiaAST
 from .shared.http_errores import registrar_manejo_de_errores
+from .shared.mlops_monitor import biometric_drift_monitor
 from .shared.observability import metrics_registry
 from .shared.ws_bus import start_ws_bus_listener
 
@@ -98,6 +104,28 @@ def ping():
 @app.get("/metrics")
 def metrics():
     return metrics_registry.snapshot()
+
+
+_MODULOS_ARQUEOLOGIA = {
+    "queues/fsm": Path("src/modules/queues/domain/fsm.py"),
+    "queues/service": Path("src/modules/queues/service.py"),
+    "auth/biometric": Path("src/modules/auth/biometric.py"),
+    "auth/service": Path("src/modules/auth/service.py"),
+    "shared/resilience": Path("src/shared/resilience.py"),
+}
+
+
+@app.get("/mlops/drift")
+def mlops_drift():
+    return asdict(biometric_drift_monitor.evaluar_drift())
+
+
+@app.get("/mlops/arqueologia")
+def mlops_arqueologia(modulo: str = "queues/fsm"):
+    target = _MODULOS_ARQUEOLOGIA.get(modulo)
+    if target is None:
+        raise HTTPException(status_code=400, detail="Módulo no permitido para arqueología")
+    return AgenteArqueologiaAST.desde_archivo(target).analizar_estructura()
 
 
 app.include_router(auth_router)

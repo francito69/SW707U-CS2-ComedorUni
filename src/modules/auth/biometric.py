@@ -1,10 +1,13 @@
 import base64
 import io
 import logging
+import time
 
 import numpy as np
 from PIL import Image
 from deepface import DeepFace
+
+from ...shared.mlops_monitor import biometric_drift_monitor
 
 log = logging.getLogger(__name__)
 
@@ -17,6 +20,7 @@ def _b64_to_array(b64: str) -> np.ndarray:
 
 
 def compare_faces(ref_b64: str, probe_b64: str) -> tuple[bool, float]:
+    t0 = time.perf_counter()
     img_ref = _b64_to_array(ref_b64)
     img_probe = _b64_to_array(probe_b64)
 
@@ -28,9 +32,11 @@ def compare_faces(ref_b64: str, probe_b64: str) -> tuple[bool, float]:
         detector_backend="opencv",
         threshold=2.99,
     )
-    verified  = result["verified"]
-    distance  = round(result["distance"], 4)
+    verified = result["verified"]
+    distance = round(result["distance"], 4)
     threshold = result.get("threshold", 0.8)
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    biometric_drift_monitor.registrar(verified, distance, elapsed_ms)
     log.info("Biométrico: verified=%s distance=%s threshold=%s margen=%s",
              verified, distance, threshold, round(threshold - distance, 4))
     return verified, distance

@@ -3,6 +3,13 @@
 Todas las modificaciones notables de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y este proyecto se adhiere al cronograma de versiones del curso Construcción de Software II (SW707 - FIIS UNI).
 
+## [1.4.0] — 2026-12-10 (Semana 15: Arqueología de Código, Reingeniería y MLOps)
+
+### Añadido
+- **Arqueología de Código AST:** `scripts/arqueologia_ast.py` (`AgenteArqueologiaAST`) para extracción estructural, complejidad ciclomática y detección de candidatos de refactorización en JSON.
+- **Monitoreo MLOps (Data Drift & Concept Drift):** `src/shared/mlops_monitor.py` (`MonitorDriftMLOps`, `biometric_drift_monitor`) conectado a `src/modules/auth/biometric.py` (Facenet) y expuesto en `GET /mlops/drift` (`src/main.py`).
+- **Pruebas y Documentación:** `tests/test_semana15_mlops_archeology.py` y `docs/semana-15-reingenieria-ia-mlops.md`.
+
 ## [1.3.0] — 2026-12-10 (Cierre de Brechas S1–S14)
 
 ### Añadido
