@@ -7,6 +7,7 @@ convierte en respuesta. Las capas de abajo solo lanzan; aquí se loguea una vez.
 - Cualquier otra excepción -> 500, traza en el log, mensaje genérico al cliente
 """
 import logging
+import time
 import uuid
 
 import psycopg2
@@ -16,7 +17,14 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from .errores import ErrorDeDominio
+from .i18n import parse_accept_language, traducir
 from .logs import request_id_var
+from .observability import (
+    metrics_registry,
+    parse_or_create_traceparent,
+    span_id_var,
+    trace_id_var,
+)
 
 log = logging.getLogger(__name__)
 
@@ -39,14 +47,16 @@ def _respuesta(status: int, detalle: str, codigo: str) -> JSONResponse:
 
 
 async def _error_de_dominio(request: Request, exc: ErrorDeDominio) -> JSONResponse:
+    lang = parse_accept_language(request.headers.get("Accept-Language"))
+    detalle = exc.mensaje if lang == "es" else traducir(exc.codigo, lang, fallback=exc.mensaje)
     log.info("%s %s -> %s (%s)", request.method, request.url.path, exc.status_code, exc.codigo)
-    return _respuesta(exc.status_code, exc.mensaje, exc.codigo)
+    return _respuesta(exc.status_code, detalle, exc.codigo)
 
 
 async def _error_de_infraestructura(request: Request, exc: Exception) -> JSONResponse:
+    lang = parse_accept_language(request.headers.get("Accept-Language"))
     log.error("%s %s -> 503, dependencia no disponible", request.method, request.url.path, exc_info=exc)
-    return _respuesta(503, "Servicio temporalmente no disponible, intenta en unos segundos",
-                      "servicio_no_disponible")
+    return _respuesta(503, traducir("servicio_no_disponible", lang), "servicio_no_disponible")
 
 
 def registrar_manejo_de_errores(app: FastAPI) -> None:
@@ -57,15 +67,28 @@ def registrar_manejo_de_errores(app: FastAPI) -> None:
     @app.middleware("http")
     async def request_id_y_errores_inesperados(request: Request, call_next):
         rid = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
-        token = request_id_var.set(rid)
+        trace_id, span_id, traceparent = parse_or_create_traceparent(
+            request.headers.get("traceparent")
+        )
+        token_req = request_id_var.set(rid)
+        token_trace = trace_id_var.set(trace_id)
+        token_span = span_id_var.set(span_id)
+        t0 = time.perf_counter()
         try:
             response = await call_next(request)
         except Exception:
+            lang = parse_accept_language(request.headers.get("Accept-Language"))
             # Un handler de Starlette para Exception re-lanza la excepción y el
             # servidor la vuelve a imprimir; aquí se registra una sola vez.
             log.exception("%s %s -> 500, error no controlado", request.method, request.url.path)
-            response = _respuesta(500, "Error interno del servidor", "error_interno")
+            response = _respuesta(500, traducir("error_interno", lang), "error_interno")
         finally:
-            request_id_var.reset(token)
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            request_id_var.reset(token_req)
+            trace_id_var.reset(token_trace)
+            span_id_var.reset(token_span)
+        metrics_registry.record(request.method, request.url.path, response.status_code, elapsed_ms)
         response.headers["X-Request-ID"] = rid
+        response.headers["X-Trace-ID"] = trace_id
+        response.headers["traceparent"] = traceparent
         return response
