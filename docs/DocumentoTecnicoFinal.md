@@ -2,7 +2,7 @@
 
 **Curso:** Construcción de Software II (`SW707U`) — FIIS UNI  
 **Grupo:** 3 (Fernández Dueñas Yazid Elio, Inga Champi Franz Joe)  
-**Versión:** `v1.3.0` (camino a `v2.0.0 FINAL`)
+**Versión:** `v2.0.0 FINAL`
 
 ---
 
@@ -11,6 +11,7 @@ Desde la línea base `v1.0.0` (Examen Parcial), el sistema evolucionó de un mon
 - **PC3 / Semanas 12–13 (`v1.1.0`):** FSM table-driven (`src/modules/queues/domain/fsm.py`), configuración externalizada (`src/config/settings.py`), Feature Flags (`src/config/flags.py`), logs JSON y refactorización de `turno_dia_repo.py` + `use_conn`.
 - **Semana 14 (`v1.2.0`):** Pipeline CI/CD en `.github/workflows/ci.yml` con 4 Quality Gates (`flake8`, `bandit -ll`, `pytest-cov`, `verify_quality_gate.py >= 85%`) y Characterization Tests.
 - **Cierre de brechas S1–S14 (`v1.3.0`):** Circuit Breaker + Exponential Backoff (`src/shared/resilience.py`), métricas RED + trazas W3C `traceparent` (`src/shared/observability.py`), i18n `es`/`en` (`src/shared/i18n.py`), profiling baseline (`scripts/profile_baseline.py`), complejidad McCabe (`scripts/medir_complejidad.py`) y `pip-audit` en CI.
+- **Semana 15–16 (`v2.0.0 FINAL`):** Arqueología AST (`scripts/arqueologia_ast.py`), monitor MLOps de Data/Concept Drift (`src/shared/mlops_monitor.py`) expuesto en `GET /mlops/drift`, y paquete de defensa final.
 
 ## 2. Arquitectura inicial y arquitectura evolucionada
 - **Inicial (`v1.0.0`):** Monolito modular FastAPI con `src/modules/{auth,menu,queues,reassignment,notifications,tracking,config}`, PostgreSQL, Redis (sesiones, leader lock, WS Pub/Sub) y RabbitMQ. Documentado en `docs/c4/` y `docs/arquitectura-4plus1.md`.
@@ -58,7 +59,7 @@ Desde la línea base `v1.0.0` (Examen Parcial), el sistema evolucionó de un mon
 - **Arqueología AST y MLOps (Semana 15):** `scripts/arqueologia_ast.py` (`AgenteArqueologiaAST`) para recuperación estructural desde AST y `src/shared/mlops_monitor.py` (`MonitorDriftMLOps`) para detección de **Data Drift** y **Concept Drift** sobre el modelo biométrico **Facenet**, expuesto en `GET /mlops/drift`.
 
 ## 11. Pruebas y regresión
-- Suite automatizada en `tests/` cubriendo contratos DbC, programación defensiva, excepciones, concurrencia, resiliencia (`CircuitBreaker` + backoff), FSM, i18n, observabilidad, characterization tests y quality gates TDD.
+- Suite automatizada en `tests/` (`99 passed, 15 skipped` verificados con `python -m pytest -q`) cubriendo contratos DbC, programación defensiva, excepciones, concurrencia, resiliencia (`CircuitBreaker` + backoff), FSM, i18n, observabilidad, MLOps drift, characterization tests y quality gates TDD.
 - Pipeline CI/CD en `.github/workflows/ci.yml` bloquea merges ante fallos de `flake8`, `bandit -ll`, `pytest` o cobertura `< 85.0%`.
 
 ## 12. Métricas antes/después
