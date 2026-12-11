@@ -6,9 +6,9 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791?logo=postgresql)](https://www.postgresql.org/)
 [![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3-FF6600?logo=rabbitmq)](https://www.rabbitmq.com/)
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis)](https://redis.io/)
-[![Tests](https://img.shields.io/badge/Tests-76%20Passed-success?logo=pytest)](docs/DocumentoTecnicoParcial.md#10-pruebas-automatizadas-y-evidencias)
-[![SW707](https://img.shields.io/badge/SW707-Examen%20Parcial%20v1.0-blueviolet)](docs/DocumentoTecnicoParcial.md)
-[![Línea Base](https://img.shields.io/badge/Línea%20Base-v1.0%20(Freeze)-brightgreen)](docs/linea-base-v1.0.md)
+[![Tests](https://img.shields.io/badge/Tests-99%20Passed-success?logo=pytest)](docs/DocumentoTecnicoFinal.md#11-pruebas-y-regresi%C3%B3n)
+[![SW707](https://img.shields.io/badge/SW707-Examen%20Final%20v2.0-blueviolet)](docs/DocumentoTecnicoFinal.md)
+[![Línea Base](https://img.shields.io/badge/Versi%C3%B3n-v2.0.0%20FINAL-brightgreen)](docs/DocumentoTecnicoFinal.md)
 
 **ComedorUNI** es una plataforma distribuida y reactiva para la gestión inteligente de colas virtuales en el Comedor Universitario de la **Universidad Nacional de Ingeniería (UNI)**. Elimina las colas físicas a la intemperie mediante un flujo móvil sincronizado en tiempo real, respaldado por una arquitectura de microservicios de infraestructura resiliente, asíncrona y transaccionalmente segura.
 
@@ -16,6 +16,8 @@
 
 ## 📌 Enlaces Rápidos del Proyecto Integrador (SW707)
 
+- 📄 **[Documento Técnico Final v2.0.0 (Sección 18)](docs/DocumentoTecnicoFinal.md)** — *Evolución `v1.0 → v2.0`, arquitectura, CI/CD, observabilidad, MLOps y métricas*
+- 🎯 **[Guion de Exposición y Defensa Final v2.0 (20 min + 15 min)](docs/guion-exposicion-final-v2.md)** — *Estructura de exposición y respuestas a las 13 preguntas orientadoras*
 - 🏷️ **[Línea Base de Configuración v1.0 (LB-PARCIAL-v1.0)](docs/linea-base-v1.0.md)** — *Congelamiento formal de SCM (IEEE 828), inventario de ECS y estado de auditoría al 100%*
 - 📄 **[Documento Técnico del Examen Parcial (Markdown)](docs/DocumentoTecnicoParcial.md)** — *Documento oficial completo (Capítulos 1 al 11 y Rúbrica 100%)*
 - 🔀 **[Documentación del Pull Request v1.0](docs/PULL_REQUEST.md)** — *Detalles técnicos de la integración hacia la rama principal `main`*
