@@ -40,7 +40,6 @@ export default function TicketScreen() {
   const [posicion, setPosicion] = useState(queue?.posicion ?? 0);
   const [turnoActual, setTurnoActual] = useState(0);
   const [wsConnected, setWsConnected] = useState(false);
-  const [refreshingStatus, setRefreshingStatus] = useState(false);
   const [pingModal, setPingModal] = useState(false);
   const [leaveModal, setLeaveModal] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -58,7 +57,6 @@ export default function TicketScreen() {
 
   const fetchStatus = useCallback(async () => {
     if (!user?.sid) return;
-    setRefreshingStatus(true);
     try {
       const res = await fetch(`${API_URL}/queue/status?sid=${user.sid}`, {
         headers: NGROK_HEADERS,
@@ -81,8 +79,6 @@ export default function TicketScreen() {
       }
     } catch {
       // mantiene el estado actual si falla la red
-    } finally {
-      setRefreshingStatus(false);
     }
   }, [user?.sid, queue, setQueue]);
 
@@ -340,23 +336,10 @@ export default function TicketScreen() {
         )}
       </View>
 
-      {/* Footer: estado + refresco manual */}
-      <View style={styles.footerRow}>
-        <Text style={styles.hint}>
-          {wsConnected ? "Actualización automática activa" : "Sin conexión en tiempo real"}
-        </Text>
-        <Pressable
-          onPress={fetchStatus}
-          disabled={refreshingStatus}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessibilityRole="button"
-          accessibilityLabel="Actualizar estado del ticket"
-          style={({ pressed }) => [styles.syncBtn, pressed && styles.pressedState]}
-        >
-          <Ionicons name="refresh" size={14} color={Colors.light.white} />
-          <Text style={styles.syncBtnText}>{refreshingStatus ? "Actualizando..." : "Actualizar"}</Text>
-        </Pressable>
-      </View>
+      {/* Estado de conexión en tiempo real */}
+      <Text style={styles.hint}>
+        {wsConnected ? "Conectado en tiempo real" : "Sin conexión en tiempo real"}
+      </Text>
 
       {/* Modal: ¿Sigues en la cola? */}
       <Modal visible={pingModal} transparent animationType="fade">
@@ -538,23 +521,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontWeight: "600",
   },
-  footerRow: {
-    alignItems: "center",
-    gap: 8,
-    marginTop: 4,
+  hint: {
+    color: "rgba(255,255,255,0.8)",
+    textAlign: "center",
+    fontSize: 12,
+    fontWeight: "500",
     marginBottom: 16,
   },
-  hint: { color: "rgba(255,255,255,0.8)", textAlign: "center", fontSize: 12, fontWeight: "500" },
-  syncBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "rgba(0,0,0,0.18)",
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 999,
-  },
-  syncBtnText: { color: Colors.light.white, fontSize: 12, fontWeight: "700" },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(15,23,42,0.55)",
