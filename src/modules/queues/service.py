@@ -1,14 +1,14 @@
 import logging
-from datetime import date, datetime
+import math
+from datetime import datetime
 from typing import NamedTuple, Optional
-from zoneinfo import ZoneInfo
 
 import psycopg2.errors
 
 from ...shared.contratos import asegura, requiere
 from ...shared.db import get_db_conn
 from ...shared.errores import SinRaciones, TurnoDuplicado
-from .turno_dia_repo import (
+from .turno_dia_repo import (  # noqa: F401 - re-exportado por compatibilidad
     LIMA_TZ,
     active_service_payload,
     ensure_turno_dia_hoy,
@@ -141,8 +141,6 @@ def turno_existente(estudiante_id: int, turno_dia_id: int) -> Optional[dict]:
     finally:
         conn.close()
 
-
-import math
 
 def calcular_turno_asignado(posicion: int, raciones_max: int) -> int:
     """Turno grupo (1–10) que corresponde a una posición de llegada."""

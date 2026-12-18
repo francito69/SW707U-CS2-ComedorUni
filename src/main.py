@@ -23,7 +23,6 @@ from .modules.queues.manager import active_service_manager, manager as queue_man
 from .modules.queues.service import ensure_turno_dia_hoy
 from .modules.notifications.consumer import start as start_m4
 from .modules.tracking.consumer import start as start_m5
-from dataclasses import asdict
 
 from .shared.arqueologia import AgenteArqueologiaAST
 from .shared.http_errores import registrar_manejo_de_errores

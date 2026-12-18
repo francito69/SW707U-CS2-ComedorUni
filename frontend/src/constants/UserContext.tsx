@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect, ReactNode } from 'react';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
@@ -33,11 +33,11 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export function UserProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<UserData | null>(null);
 
-  const setUser = (u: UserData | null) => setUserState(u);
+  const setUser = useCallback((u: UserData | null) => setUserState(u), []);
 
-  const setQueue = (queue: QueueInfo | null) => {
+  const setQueue = useCallback((queue: QueueInfo | null) => {
     setUserState(prev => prev ? { ...prev, queue } : prev);
-  };
+  }, []);
 
   // ── Conexión de sesión permanente ──────────────────────────────────────────
   // Mientras haya sesión (user.sid), este dispositivo mantiene un WebSocket con
