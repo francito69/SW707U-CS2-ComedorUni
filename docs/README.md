@@ -1,13 +1,16 @@
 # Documentación Oficial — ComedorUNI
 
-Repositorio documental del proyecto integrador **ComedorUNI** para el curso **Construcción de Software II (SW707)** — Semestre 2026-II (FIIS UNI).
+Repositorio documental del proyecto integrador **ComedorUNI** para el curso **Construcción de Software II (SW707U)** — Semestre 2026-II (FIIS UNI).
+
+> **Aviso:** ComedorUNI es un **prototipo académico independiente** desarrollado exclusivamente con fines educativos. No está afiliado oficialmente, respaldado ni operado por la Universidad Nacional de Ingeniería (UNI).
 
 ---
 
-## 🏛️ Entregables y Línea Base del Examen Parcial (SW707)
+## 🏛️ Entregables y Línea Base (SW707U)
 
+- 📄 **[Documento Técnico Final v2.0 (Sección 18)](DocumentoTecnicoFinal.md)** — *Evolución `v1.0 → v2.0`, arquitectura, CI/CD, observabilidad, MLOps y métricas.*
 - 🏷️ **[Línea Base de Configuración v1.0 (LB-PARCIAL-v1.0)](linea-base-v1.0.md)** — *Documento formal de congelamiento SCM (IEEE 828), inventario de ECS y estado de auditoría al 100%.*
-- 📄 **[Documento Técnico del Examen Parcial (Markdown)](DocumentoTecnicoParcial.md)** — *Informe técnico oficial completo (Capítulos 1 al 11 y Rúbrica 100%).*
+- 📄 **[Documento Técnico del Examen Parcial (Markdown)](DocumentoTecnicoParcial.md)** — *Informe técnico oficial completo (Capítulos 1 al 11).*
 - 🔀 **[Documentación del Pull Request v1.0](PULL_REQUEST.md)** — *Detalle técnico del Pull Request de integración hacia la rama principal `main`.*
 - 📈 **[Avance Semanal y Cierre de Línea Base](avance-parcial-sw707.md)** — *Trazabilidad de semanas 1 a 8 con checklist de cierre verificado.*
 - 📋 **[Historial de Versiones (CHANGELOG.md)](../CHANGELOG.md)** — *Registro formal según estándar Keep a Changelog.*
@@ -24,11 +27,12 @@ Repositorio documental del proyecto integrador **ComedorUNI** para el curso **Co
 
 ---
 
-## 🎙️ Sustentación y Prototipos
+## 🎙️ Guiones de Sustentación y Avances
 
-- ⏱️ **[Guion Maestro de Exposición (10 Minutos) y Defensa (5 Minutos)](guion-exposicion-10min.md)** — *Estructura minuto a minuto y banco de preguntas y respuestas.*
-- 🗣️ **[Guion para Exposición Técnica de 40 Minutos](guion-exposicion-sw707.md)** — *Sustentación técnica a fondo con recorrido a nivel de código fuente.*
-- 🎨 **[Prompts Maestros para Figma Make](prompts-figma-make.md)** — *Tokens de diseño y estructura del prototipo interactivo.*
+- 🎯 **[Guion de Exposición y Defensa Final v2.0](guion-exposicion-final-v2.md)** — *Estructura de exposición y respuestas a las 13 preguntas orientadoras.*
+- 🧪 **[Guion Semana 14 — CI/CD y Quality Gates](guion-exposicion-semana-14.md)** — *Sustentación de pipeline, cobertura y análisis estático.*
+- 🔁 **[Guion Semanas 12–13 — Refactorización y Verificación](guion-exposicion-semanas-12-13.md)** — *FSM table-driven, configuración externalizada y pruebas.*
+- 🧠 **[Semana 15 — Reingeniería, IA y MLOps](semana-15-reingenieria-ia-mlops.md)** — *Arqueología estática AST y monitoreo de Data/Concept Drift.*
 
 ---
 
