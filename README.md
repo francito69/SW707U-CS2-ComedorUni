@@ -6,11 +6,13 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791?logo=postgresql)](https://www.postgresql.org/)
 [![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3-FF6600?logo=rabbitmq)](https://www.rabbitmq.com/)
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis)](https://redis.io/)
-[![Tests](https://img.shields.io/badge/Tests-99%20Passed-success?logo=pytest)](docs/DocumentoTecnicoFinal.md#11-pruebas-y-regresi%C3%B3n)
-[![SW707](https://img.shields.io/badge/SW707-Examen%20Final%20v2.0-blueviolet)](docs/DocumentoTecnicoFinal.md)
-[![Línea Base](https://img.shields.io/badge/Versi%C3%B3n-v2.0.0%20FINAL-brightgreen)](docs/DocumentoTecnicoFinal.md)
+[![Tests](https://img.shields.io/badge/Tests-110%20Passed-success?logo=pytest)](docs/DocumentoTecnicoFinal.md#11-pruebas-y-regresi%C3%B3n)
+[![SW707U](https://img.shields.io/badge/SW707U-Examen%20Final%20v2.0.1-blueviolet)](docs/DocumentoTecnicoFinal.md)
+[![Línea Base](https://img.shields.io/badge/Versi%C3%B3n-v2.0.1-brightgreen)](CHANGELOG.md)
 
 **ComedorUNI** es una plataforma distribuida y reactiva para la gestión inteligente de colas virtuales en el Comedor Universitario de la **Universidad Nacional de Ingeniería (UNI)**. Elimina las colas físicas a la intemperie mediante un flujo móvil sincronizado en tiempo real, respaldado por una arquitectura de microservicios de infraestructura resiliente, asíncrona y transaccionalmente segura.
+
+> **Aviso:** ComedorUNI es un **prototipo académico independiente** desarrollado para el curso SW707U (FIIS UNI). No está afiliado oficialmente, respaldado ni operado por la Universidad Nacional de Ingeniería.
 
 ---
 
@@ -23,13 +25,11 @@
 - 🔀 **[Documentación del Pull Request v1.0](docs/PULL_REQUEST.md)** — *Detalles técnicos de la integración hacia la rama principal `main`*
 - 🏛️ **[Modelo C4 en 4 Niveles](docs/c4/README.md)** — *Contexto (N1), Contenedores (N2), Componentes M1-M7 (N3) y Despliegue (N4)*
 - 📐 **[Modelo de Vistas Arquitectónicas 4+1 de Kruchten](docs/arquitectura-4plus1.md)** — *Vistas Lógica, Procesos, Desarrollo, Física y Escenarios*
-- 🎙️ **[Guion Maestro de Exposición (10 Min) y Defensa (5 Min)](docs/guion-exposicion-10min.md)** — *Estructura minuto a minuto y banco de preguntas*
-- 🗣️ **[Guion para Exposición Técnica de 40 Minutos](docs/guion-exposicion-sw707.md)** — *Sustentación extensa y recorrido a nivel de código*
+- 🎯 **[Guion de Exposición Semana 14 — CI/CD y Quality Gates](docs/guion-exposicion-semana-14.md)** — *Pipeline, cobertura y análisis estático*
+- 🔁 **[Guion Semanas 12–13 — Refactorización y Verificación](docs/guion-exposicion-semanas-12-13.md)** — *FSM table-driven, configuración externalizada y pruebas*
 - 📋 **[Historial de Versiones (CHANGELOG.md)](CHANGELOG.md)** — *Registro formal según estándar Keep a Changelog*
-- 🎨 **[Prompts Maestros para Figma Make](docs/prompts-figma-make.md)** — *Guía de prototipado interactivo y tokens de diseño*
 - 📈 **[Avance Semanal hasta el Parcial](docs/avance-parcial-sw707.md)** — *Seguimiento semanal y cierre formal de línea base v1.0*
-- 🎥 **[Video Explicativo de la Implementación (YouTube)](https://www.youtube.com/watch?v=g4voiWE8LB8)**
-- 🎨 **[Prototipo Interactivo en Figma Make](https://www.figma.com/make/CoKplsedJ59U6BkDTlJLht/ComedorUni?fullscreen=1&t=N6J5IE1iyzJ2c1LJ-1&code-node-id=0-6)**
+- 🎨 **[Prototipo Interactivo en Figma Make](https://www.figma.com/make/CoKplsedJ59U6BkDTlJLht/ComedorUni)**
 
 ---
 
@@ -37,8 +37,8 @@
 
 El sistema implementa un **Monolito Modular Asíncrono** respaldado por microservicios de infraestructura:
 
-- **Frontend Móvil/Web:** React Native con Expo Router y TypeScript; incorpora WebView institucional para login/scraping del Portal Alumnos UNI (`alumnos.uni.edu.pe`).
-- **Backend API & Real-Time:** FastAPI (ASGI/Uvicorn, 6 workers concurrentes en producción); expone endpoints REST, el WebSocket de cola `/queue/ws/{sid}`, el de turnos activos `/queue/ws/active-service` y el de sesión única `/session/ws/{sid}`.
+- **Frontend Móvil/Web:** React Native con Expo Router y TypeScript; incorpora WebView de demostración para integración académica de lectura de datos de matrícula.
+- **Backend API & Real-Time:** FastAPI (ASGI/Uvicorn, `BACKEND_WORKERS:-4` workers en `deployment/docker-compose.prod.yml`); expone endpoints REST, el WebSocket de cola `/queue/ws/{sid}`, el de turnos activos `/queue/ws/active-service` y el de sesión única `/session/ws/{sid}`.
 - **Persistencia Transaccional (Fuente de Verdad):** PostgreSQL 15; garantiza unicidad de estudiante por servicio diario mediante índices únicos parciales y resuelve la concurrencia de aforo contando las raciones bajo un bloqueo pesimista `SELECT ... FOR UPDATE`.
 - **Sesiones y Coordinación:** Redis 7; sesiones de usuario (`sid`) con TTL de 8 horas, revocación en tiempo real entre dispositivos, bus de WebSockets entre workers (`src/shared/ws_bus.py`) y lock distribuido de líder (`src/shared/leader_lock.py`).
 - **Broker de Mensajería:** RabbitMQ 3; Topic Exchange `comedor` con colas durables para desacoplar asíncronamente:
@@ -55,7 +55,7 @@ El repositorio sigue estrictamente la **Sección 16 ("Estructura sugerida del re
 ```text
 SW707U-CS2-ComedorUni/
 ├── src/                  # Código fuente modular del backend FastAPI
-├── tests/                # Suite de 76 pruebas automatizadas en pytest
+├── tests/                # Suite de pruebas automatizadas (110 unitarias + 15 de integración)
 ├── docs/                 # Documentación técnica, C4, 4+1, ADRs y guion de sustentación
 ├── config/               # Migraciones SQL (001_init.sql), Alembic y OpenAPI
 ├── deployment/           # docker-compose.prod.yml (6 workers), compose local y Dockerfile
@@ -84,7 +84,7 @@ SW707U-CS2-ComedorUni/
 | **Manejo de errores y excepciones** | **15%** | Errores de dominio → 4xx con `codigo`; PostgreSQL/Redis caídos → 503 sin filtrar detalles; inesperados → 500 registrado una sola vez. | `tests/test_errors_and_exceptions.py` (14 pruebas) |
 | **Concurrencia** | **15%** | Conteo de raciones dentro de `SELECT ... FOR UPDATE`, sobreventa reproducida contra PostgreSQL real y prueba de carga con Locust (2000 usuarios). | `tests/test_concurrency.py` (5 pruebas) + [`benchmarks/`](benchmarks/README.md) |
 | **Tolerancia a fallas** | **15%** | Reintentos de consumers, publicación best-effort con timeout, avisos en tiempo real que no revierten la operación, idempotencia de M5, worker que sobrevive a ciclos fallidos. | `tests/test_resilience.py` (7 pruebas) |
-| **Pruebas y evidencias** | **5%** | 76 pruebas con `pytest` sobre el código real (13 de integración contra PostgreSQL) y prueba de carga reproducible. | [`tests/`](tests/) |
+| **Pruebas y evidencias** | **5%** | 110 pruebas unitarias + 15 de integración contra PostgreSQL real (`pytest`) y prueba de carga reproducible. | [`tests/`](tests/) |
 | **Calidad de código y documentación** | **5%** | Documento técnico de 11 capítulos alineado con el código, guion de exposición, arquitectura C4 en 4 niveles y modelo 4+1. | [docs/](docs/README.md) |
 
 ---
@@ -103,9 +103,9 @@ Desde la raíz del repositorio:
 ```powershell
 docker compose up -d postgres redis rabbitmq
 ```
-- **PostgreSQL:** `localhost:5433` (usuario/clave: `postgres/postgres`, base: `comedor_uni`)
+- **PostgreSQL:** `localhost:5433` (credenciales por defecto **solo para desarrollo local**: `postgres/postgres`, base: `comedor_uni`)
 - **Redis:** `localhost:6379`
-- **RabbitMQ:** `localhost:5672` (Panel Web: [http://localhost:15672](http://localhost:15672) — `guest/guest`)
+- **RabbitMQ:** `localhost:5672` (Panel Web: [http://localhost:15672](http://localhost:15672) — **solo desarrollo local**: `guest/guest`)
 
 ---
 
@@ -116,7 +116,7 @@ Con el entorno virtual creado (paso 3) e instaladas las dependencias de desarrol
 docker compose -f benchmarks/docker-compose.carga.yml up -d postgres
 python -m pytest tests
 ```
-*Salida esperada:* `76 passed`. Sin esa base, las 13 de integración se saltan (`63 passed, 13 skipped`).
+*Salida esperada:* `125 passed` con la base de integración levantada (`110 passed, 15 skipped` sin ella).
 
 La prueba de carga y benchmarks con Locust se documenta en [`benchmarks/README.md`](benchmarks/README.md).
 
@@ -173,8 +173,15 @@ npx expo export --platform web
 
 ---
 
-## 👥 Equipo de Desarrollo (SW707 — FIIS UNI)
+## 🔒 Privacidad y Alcance Académico
+
+- **Datos personales y biometría:** La verificación facial con DeepFace (Facenet) se incluye únicamente con fines académicos de demostración. El monitor MLOps (`GET /mlops/drift`) procesa métricas numéricas de distancia y no expone imágenes de usuarios.
+- **No afiliación:** Este repositorio no es un servicio oficial de la UNI ni debe desplegarse en producción sin revisión legal, autorización institucional y gestión segura de secretos en `.env.prod`.
+
+---
+
+## 👥 Equipo de Desarrollo (SW707U — FIIS UNI)
 - **Franz Joe Inga Champi** — *Ingeniería de Software*
 - **Yazid Elio Fernandez Dueñas** — *Ingeniería de Software*
-- **Docente:** — *ANIBAL JAVIER GUILLEN VASQUEZ*
-- **Curso SW707 Construcción de Software II — Semestre 2026-II**
+- **Docente:** *Aníbal Javier Guillén Vásquez*
+- **Curso SW707U Construcción de Software II — Semestre 2026-II**

@@ -1,5 +1,17 @@
 # Changelog — ComedorUNI (`SW707U-CS2-ComedorUni`)
 
+## [2.0.1] — Limpieza Pública y Estandarización Documental
+### Corregido / Mejorado
+- **Exposición pública y privacidad:**
+  - Eliminado el enlace externo de video antiguo (`YouTube`) en `README.md`.
+  - Limpiado parámetro de seguimiento (`t=`) en el enlace de Figma.
+  - Añadido aviso explícito de prototipo académico independiente (no afiliado oficialmente a la UNI) y nota de privacidad biométrica en `README.md` y `docs/README.md`.
+  - Sustituida la redacción `"login/scraping"` por descripción neutral de integración demostrativa en WebView.
+- **Integridad documental y código:**
+  - Corregidos 3 enlaces rotos en `README.md` y `docs/README.md` (`guion-exposicion-10min.md`, `guion-exposicion-sw707.md`, `prompts-figma-make.md`).
+  - Estandarizado el código del curso (`SW603` / `SW707` → `SW707U`) en `src/main.py`, `README.md` y `docs/README.md`.
+  - Ajustada la documentación de workers por defecto (`BACKEND_WORKERS:-4`) y aclarado que `postgres/postgres` y `guest/guest` son solo para desarrollo local.
+
 ## [2.0.0] — Examen Final (Semana 16)
 ### Agregado / Evolucionado
 - **Semana 15–16 (Reingeniería, IA y MLOps):**

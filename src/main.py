@@ -83,7 +83,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="SW603 — Sistema de Comedor UNI", lifespan=lifespan)
+app = FastAPI(title="ComedorUNI — Sistema de Gestión de Colas (SW707U)", lifespan=lifespan)
 registrar_manejo_de_errores(app)
 
 app.add_middleware(
@@ -97,7 +97,7 @@ app.add_middleware(
 
 @app.get("/ping")
 def ping():
-    return {"status": "ok", "message": "Backend SW603 conectado correctamente"}
+    return {"status": "ok", "message": "Backend ComedorUNI (SW707U) conectado correctamente"}
 
 
 @app.get("/metrics")
