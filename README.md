@@ -18,6 +18,9 @@
   y llega al comedor solo cuando lo llaman.
 </p>
 
+> [!NOTE]
+> **Aviso.** ComedorUNI es un prototipo académico desarrollado de forma independiente para el curso **SW707U Construcción de Software II**. **No está afiliado oficialmente** a la Universidad Nacional de Ingeniería ni a su comedor universitario.
+
 <p align="center">
   <a href="#-cómo-funciona">Cómo funciona</a> ·
   <a href="#-arquitectura">Arquitectura</a> ·
@@ -48,7 +51,7 @@ En la Universidad Nacional de Ingeniería (UNI), cientos de estudiantes hacen co
 
 | # | Pantalla | Qué ocurre | Detrás de escena |
 |:-:|---|---|---|
-| 1 | **Inicia sesión** | El estudiante entra con su cuenta del Portal Alumnos UNI dentro de un WebView. | Se extraen código, nombre, foto y créditos del portal → `POST /parse-data` |
+| 1 | **Inicia sesión** | El estudiante entra con su cuenta del Portal Alumnos UNI en un WebView (integración demostrativa para pruebas académicas). | La app envía código, nombre, foto y créditos de la sesión → `POST /parse-data` |
 | 2 | **Selfie** | Se toma una foto para confirmar su identidad. | DeepFace (Facenet) compara la selfie con la foto oficial → `POST /verify-biometric` |
 | 3 | **Menú del día** | Ve los platos y su aporte nutricional y se une a la cola del turno activo. | La reserva de cupo es transaccional → `POST /queue/join` |
 | 4 | **Ticket en cola** | Recibe un ticket digital con su número. | WebSocket `/queue/ws/{sid}`; si está inactivo, el servidor le pregunta *“¿Sigues en la cola?”* |
@@ -103,6 +106,12 @@ La arquitectura completa está documentada en el [modelo C4 de 4 niveles](docs/c
 - **MLOps.** Un monitor de *data drift* y *concept drift* vigila las distancias del modelo facial (`GET /mlops/drift`). Un agente basado en AST mide la complejidad ciclomática del código (`GET /mlops/arqueologia`).
 - **Observabilidad.** Métricas RED en `/metrics` y un `request_id` en cada línea de log.
 
+### 🔒 Privacidad biométrica
+
+- El reconocimiento facial tiene **alcance académico**: sirve para demostrar que el turno pertenece a quien lo pidió, no para identificar personas.
+- **No se guardan fotos en la base de datos.** La foto de referencia solo vive en la sesión temporal de Redis, y la selfie se compara en memoria y se descarta.
+- `GET /mlops/drift` analiza **solo métricas numéricas** (distancia entre rostros, latencia y si se aprobó), en una ventana en memoria de las últimas 500 verificaciones.
+
 ## 🚀 Ejecutar en local
 
 **Requisitos:** Python 3.12, Node.js 20+ y Docker.
@@ -128,6 +137,9 @@ npm start                          # escanea el QR con Expo Go, o usa `npm run w
 <details>
 <summary><b>Despliegue tipo producción (stack completo en Docker y túnel público)</b></summary>
 
+> [!WARNING]
+> El túnel de Cloudflare expone el backend a internet: úsalo **solo para demos controladas**. `.env.prod` y `.env.tunnel` no vienen en el repositorio; créalos con **secretos propios** (contraseñas de base de datos, RabbitMQ y token de GitHub) y nunca uses valores por defecto.
+
 ```powershell
 # Backend con varios workers y servicios en contenedores (requiere .env.prod)
 docker compose -f deployment/docker-compose.prod.yml --env-file .env.prod up -d --build --wait
@@ -143,10 +155,10 @@ Cada push a `main` pasa por un pipeline de **quality gates** en [GitHub Actions]
 
 | Gate | Herramienta | Estado actual |
 |---|---|---|
-| Cadena de suministro | `pip-audit` | sin vulnerabilidades conocidas |
+| Cadena de suministro | `pip-audit` (informativo: `continue-on-error`) | sin vulnerabilidades conocidas en el último run |
 | Estilo y sintaxis | `flake8` | ✔ |
 | Seguridad (SAST) | `bandit` (severidad media/alta) | 0 hallazgos |
-| Pruebas | `pytest` | 110 pruebas, más 15 de integración contra PostgreSQL real |
+| Pruebas | `pytest` | 125 pruebas: 110 en CI y 15 de integración contra PostgreSQL real |
 | Cobertura | `pytest-cov` + gate propio | 95 % en los módulos críticos (mínimo exigido: 85 %) |
 
 ```bash
@@ -173,12 +185,12 @@ python -m pytest tests
 - [Documento técnico final (v2.0)](docs/DocumentoTecnicoFinal.md)
 - [Modelo C4](docs/c4/README.md) · [Vistas 4+1](docs/arquitectura-4plus1.md) · [Decisiones de arquitectura (ADR)](docs/adr/)
 - [Historial de versiones](CHANGELOG.md)
-- [Material académico del curso SW707](docs/README-SW707.md): rúbrica, línea base, guiones de exposición
-- [Video explicativo de la implementación](https://www.youtube.com/watch?v=g4voiWE8LB8) · [Prototipo en Figma](https://www.figma.com/make/CoKplsedJ59U6BkDTlJLht/ComedorUni?fullscreen=1&t=N6J5IE1iyzJ2c1LJ-1&code-node-id=0-6)
+- [Material académico del curso SW707U](docs/README-SW707U.md): rúbrica, línea base, guiones de exposición
+- [Prototipo interactivo en Figma](https://www.figma.com/make/CoKplsedJ59U6BkDTlJLht/ComedorUni)
 
 ## 👥 Equipo
 
-Proyecto integrador del curso **SW707 Construcción de Software II**, Facultad de Ingeniería Industrial y de Sistemas, Universidad Nacional de Ingeniería (semestre 2026-II).
+Proyecto integrador del curso **SW707U Construcción de Software II**, Facultad de Ingeniería Industrial y de Sistemas, Universidad Nacional de Ingeniería (semestre 2026-II).
 
 - **Franz Joe Inga Champi**
 - **Yazid Elio Fernandez Dueñas**
